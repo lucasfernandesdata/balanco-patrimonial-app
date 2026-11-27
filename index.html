@@ -110,14 +110,24 @@
         <div id="allocBreakdown" class="mt-4 space-y-2 text-xs"></div>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 flex items-center justify-between">
-        <div>
-          <h3 class="text-sm font-bold text-white">Fechamento / Snapshot</h3>
-          <p class="text-xs text-slate-400">Grava o estado atual na aba HISTORICO</p>
+      <!-- Evolução do Histórico -->
+      <div class="glass-card rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-white">Evolução Patrimonial</h2>
+            <p class="text-xs text-slate-400">Histórico de fechamentos (HISTORICO)</p>
+          </div>
+          <button onclick="registrarSnapshot()" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs active:scale-95 transition">
+            Registrar hoje
+          </button>
         </div>
-        <button onclick="registrarSnapshot()" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs active:scale-95 transition">
-          Registrar hoje
-        </button>
+        <div id="historyEmpty" class="hidden py-6 text-center text-xs text-slate-400">
+          Nenhum snapshot registado ainda. Toque em <strong class="text-slate-200">Registrar hoje</strong> para gravar o primeiro ponto da evolução.
+        </div>
+        <div id="historyChartWrap" class="relative h-52">
+          <canvas id="historyChart"></canvas>
+        </div>
+        <div id="historyList" class="mt-3 space-y-1.5 text-xs"></div>
       </div>
     </section>
 
@@ -261,14 +271,17 @@
 
     <!-- ABA 4: METAS -->
     <section id="tab-metas" class="hidden space-y-3">
-      <div class="glass-card rounded-2xl p-4">
+      <div class="glass-card rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-sm font-bold text-white">Metas e Rebalanceamento</h2>
-            <p class="text-xs text-slate-400">Valores positivos indicam sugestão de aporte</p>
+            <p class="text-xs text-slate-400">Edite os percentuais abaixo e grave na planilha</p>
           </div>
           <span id="metasSomaPct" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-sky-400">Meta: 0%</span>
         </div>
+        <button onclick="saveMetas()" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs active:scale-[0.99] transition">
+          Salvar metas na planilha
+        </button>
       </div>
       <div id="metasList" class="space-y-2.5"></div>
     </section>
@@ -333,7 +346,7 @@
     const STORAGE_TOKEN = 'bp_api_token_v1';
     const STORAGE_CACHE = 'bp_cache_data_v1';
 
-    let state = { data: null, classeFiltro: 'Todas', chart: null };
+    let state = { data: null, classeFiltro: 'Todas', allocChart: null, historyChart: null };
 
     const fmtBRL = (v) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'BRL' }).format(Number(v || 0));
     const fmtPct = (v) => `${(Number(v || 0) * 100).toFixed(1)}%`;
@@ -427,6 +440,7 @@
     function renderAll() {
       if (!state.data) return;
       renderDashboard();
+      renderHistorico();
       renderCarteira();
       populateFormSelects();
       renderMetas();
@@ -445,7 +459,6 @@
       resEl.textContent = fmtBRL(kpis.resultadoVsCapital);
       resEl.className = `font-semibold ${Number(kpis.resultadoVsCapital) >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
 
-      // Agrupar por classe
       const mapClasse = {};
       ativos.forEach(a => {
         const c = a.classe || 'Outros';
@@ -456,8 +469,8 @@
       const palette = ['#38bdf8', '#22c55e', '#f59e0b', '#a855f7', '#ec4899', '#14b8a6', '#f97316', '#6366f1', '#94a3b8'];
 
       const ctx = document.getElementById('allocChart').getContext('2d');
-      if (state.chart) state.chart.destroy();
-      state.chart = new Chart(ctx, {
+      if (state.allocChart) state.allocChart.destroy();
+      state.allocChart = new Chart(ctx, {
         type: 'doughnut',
         data: {
           labels: entries.map(([k]) => k),
@@ -487,6 +500,80 @@
             <span class="font-semibold text-white">${fmtBRL(val)}</span>
             <span class="text-slate-400 ml-1.5">(${((val / totalInv) * 100).toFixed(1)}%)</span>
           </div>
+        </div>
+      `).join('');
+    }
+
+    function renderHistorico() {
+      const historico = (state.data && state.data.historico) || [];
+      const emptyEl = document.getElementById('historyEmpty');
+      const wrapEl = document.getElementById('historyChartWrap');
+      const listEl = document.getElementById('historyList');
+
+      if (!historico.length) {
+        emptyEl.classList.remove('hidden');
+        wrapEl.classList.add('hidden');
+        listEl.innerHTML = '';
+        if (state.historyChart) {
+          state.historyChart.destroy();
+          state.historyChart = null;
+        }
+        return;
+      }
+
+      emptyEl.classList.add('hidden');
+      wrapEl.classList.remove('hidden');
+
+      const labels = historico.map(h => h.data);
+      const plSeries = historico.map(h => Number(h.patrimonioLiquido || 0));
+      const invSeries = historico.map(h => Number(h.investimentos || 0));
+
+      const ctx = document.getElementById('historyChart').getContext('2d');
+      if (state.historyChart) state.historyChart.destroy();
+      state.historyChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Património Líquido',
+              data: plSeries,
+              borderColor: '#38bdf8',
+              backgroundColor: 'rgba(56, 189, 248, 0.14)',
+              tension: 0.3,
+              fill: true,
+              borderWidth: 2,
+              pointRadius: 3
+            },
+            {
+              label: 'Investimentos',
+              data: invSeries,
+              borderColor: '#22c55e',
+              backgroundColor: 'transparent',
+              tension: 0.3,
+              borderWidth: 1.8,
+              borderDash: [4, 4],
+              pointRadius: 2
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', boxWidth: 10, font: { size: 11 } } }
+          },
+          scales: {
+            x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+          }
+        }
+      });
+
+      listEl.innerHTML = [...historico].reverse().slice(0, 5).map(h => `
+        <div class="flex items-center justify-between py-1.5 border-b border-slate-800/60 last:border-0">
+          <span class="text-slate-400">${h.data}</span>
+          <span class="font-semibold text-white">${fmtBRL(h.patrimonioLiquido)}</span>
         </div>
       `).join('');
     }
@@ -546,19 +633,29 @@
 
     function renderMetas() {
       const { metas } = state.data;
-      const soma = metas.reduce((acc, m) => acc + Number(m.metaPct || 0), 0);
-      document.getElementById('metasSomaPct').textContent = `Meta total: ${(soma * 100).toFixed(0)}%`;
-
-      document.getElementById('metasList').innerHTML = metas.map(m => {
+      document.getElementById('metasList').innerHTML = metas.map((m, idx) => {
         const ajuste = Number(m.ajusteNecessarioBrl || 0);
+        const metaDisplay = (Number(m.metaPct || 0) * 100).toFixed(1).replace(/\.0$/, '');
         return `
           <div class="glass-card rounded-2xl p-3.5 space-y-2">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-2">
               <span class="text-sm font-bold text-white">${m.classe}</span>
-              <span class="text-xs text-slate-400">Atual ${fmtPct(m.pesoAtualPct)} vs Meta ${fmtPct(m.metaPct)}</span>
+              <div class="flex items-center gap-1.5">
+                <span class="text-[11px] text-slate-400">Meta %</span>
+                <input
+                  type="number"
+                  step="0.5"
+                  min="0"
+                  max="100"
+                  data-meta-idx="${idx}"
+                  value="${metaDisplay}"
+                  oninput="updateMetasSumBadge()"
+                  class="w-20 rounded-lg bg-slate-900 border border-slate-700 px-2 py-1 text-right text-xs font-bold text-sky-300"
+                />
+              </div>
             </div>
             <div class="flex items-center justify-between text-xs">
-              <span class="text-slate-400">Valor atual: <strong class="text-slate-200">${fmtBRL(m.valorAtualBrl)}</strong></span>
+              <span class="text-slate-400">Atual ${fmtPct(m.pesoAtualPct)} · <strong class="text-slate-200">${fmtBRL(m.valorAtualBrl)}</strong></span>
               <span class="font-semibold ${ajuste >= 0 ? 'text-emerald-400' : 'text-amber-400'}">
                 ${ajuste >= 0 ? 'Aportar ' : 'Excesso '}${fmtBRL(Math.abs(ajuste))}
               </span>
@@ -566,6 +663,43 @@
           </div>
         `;
       }).join('');
+      updateMetasSumBadge();
+    }
+
+    function updateMetasSumBadge() {
+      const inputs = document.querySelectorAll('[data-meta-idx]');
+      let soma = 0;
+      inputs.forEach(inp => {
+        soma += Number(inp.value || 0);
+      });
+      const badge = document.getElementById('metasSomaPct');
+      const ok = Math.abs(soma - 100) < 0.05;
+      badge.textContent = `Meta total: ${soma.toFixed(1).replace(/\.0$/, '')}%`;
+      badge.className = `text-xs font-bold px-2.5 py-1 rounded-lg ${
+        ok ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/50' : 'bg-amber-950 text-amber-300 border border-amber-700/50'
+      }`;
+    }
+
+    async function saveMetas() {
+      try {
+        const metas = (state.data && state.data.metas) || [];
+        const inputs = document.querySelectorAll('[data-meta-idx]');
+        const payloadMetas = [];
+        inputs.forEach(inp => {
+          const idx = Number(inp.getAttribute('data-meta-idx'));
+          const item = metas[idx];
+          if (item && item.row) {
+            payloadMetas.push({
+              row: item.row,
+              metaPct: Number(inp.value || 0) / 100
+            });
+          }
+        });
+        await postAction('updateMetas', { metas: payloadMetas });
+        showToast('Metas atualizadas na planilha!');
+      } catch (err) {
+        showToast(err.message, true);
+      }
     }
 
     function openPrecoModal(id, nome, precoAtual) {
