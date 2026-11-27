@@ -307,7 +307,7 @@
   <div id="configModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card w-full max-w-sm rounded-2xl p-4 space-y-3">
       <h3 class="text-sm font-bold text-white">Conexão Privada (Local)</h3>
-      <p class="text-xs text-slate-400">Salvo apenas neste dispositivo. Nunca vai para o código.</p>
+      <p class="text-xs text-slate-400">A URL já vem preenchida; informe apenas sua senha para conectar neste aparelho.</p>
       <div>
         <label class="block text-xs text-slate-400 mb-1">URL do Apps Script (/exec)</label>
         <input type="url" id="cfgUrl" placeholder="https://script.google.com/macros/s/.../exec" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-xs text-white" />
@@ -342,6 +342,9 @@
   </nav>
 
   <script>
+    // Cole abaixo a sua URL /exec do Apps Script entre as aspas simples:
+    const DEFAULT_API_URL = 'COLE_AQUI_SUA_URL_EXEC';
+
     const STORAGE_URL = 'bp_api_url_v1';
     const STORAGE_TOKEN = 'bp_api_token_v1';
     const STORAGE_CACHE = 'bp_cache_data_v1';
@@ -362,8 +365,10 @@
     }
 
     function getCreds() {
+      const savedUrl = localStorage.getItem(STORAGE_URL);
+      const effectiveUrl = (savedUrl && savedUrl.trim()) || (DEFAULT_API_URL !== 'COLE_AQUI_SUA_URL_EXEC' ? DEFAULT_API_URL : '');
       return {
-        url: localStorage.getItem(STORAGE_URL) || '',
+        url: effectiveUrl,
         token: localStorage.getItem(STORAGE_TOKEN) || ''
       };
     }
@@ -373,6 +378,7 @@
       document.getElementById('cfgUrl').value = url;
       document.getElementById('cfgToken').value = token;
       document.getElementById('configModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('cfgToken').focus(), 50);
     }
 
     function closeConfigModal() {
