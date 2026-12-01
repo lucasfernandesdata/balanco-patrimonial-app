@@ -1,8 +1,8 @@
 <!DOCTYPE html>
-<html lang="pt-PT" class="dark">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#090d16" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -32,12 +32,15 @@
       background-color: #090d16;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding-bottom: 84px;
+      padding-bottom: 112px;
       -webkit-tap-highlight-color: transparent;
     }
     .glass-card {
       background: linear-gradient(180deg, rgba(24, 34, 52, 0.92) 0%, rgba(17, 24, 39, 0.96) 100%);
       border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .safe-bottom-nav {
+      padding-bottom: calc(18px + env(safe-area-inset-bottom, 8px));
     }
   </style>
 </head>
@@ -49,12 +52,12 @@
       <p id="syncStatus" class="text-[11px] text-slate-400">Pronto para sincronizar</p>
     </div>
     <div class="flex items-center gap-2">
-      <button onclick="refreshData(true)" title="Atualizar" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-sky-400 active:scale-95 transition">
+      <button onclick="refreshData(true)" title="Atualizar" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-sky-400 active:scale-95 transition">
         <svg id="syncIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
       </button>
-      <button onclick="openConfigModal()" title="Configurações da API" class="p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 active:scale-95 transition">
+      <button onclick="openConfigModal()" title="Configurações da API" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 active:scale-95 transition">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
           <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -72,7 +75,7 @@
     <!-- ABA 1: VISÃO GERAL -->
     <section id="tab-dashboard" class="space-y-4">
       <div class="glass-card rounded-2xl p-4">
-        <span class="text-xs uppercase tracking-wider text-slate-400">Património Líquido</span>
+        <span class="text-xs uppercase tracking-wider text-slate-400">Patrimônio Líquido</span>
         <div id="kpiPatrimonio" class="text-3xl font-extrabold text-white mt-1">R$ 0,00</div>
         <div class="mt-3 pt-3 border-t border-slate-800 flex items-center justify-between text-xs">
           <span class="text-slate-400">Resultado vs. capital</span>
@@ -87,15 +90,15 @@
       <div class="grid grid-cols-3 gap-2.5">
         <div class="glass-card rounded-2xl p-3">
           <span class="text-[11px] text-slate-400">Investimentos</span>
-          <div id="kpiInvestimentos" class="text-sm font-bold text-sky-400 mt-1">R$ 0</div>
+          <div id="kpiInvestimentos" class="text-sm font-bold text-sky-400 mt-1">R$ 0,00</div>
         </div>
         <div class="glass-card rounded-2xl p-3">
           <span class="text-[11px] text-slate-400">Bens</span>
-          <div id="kpiBens" class="text-sm font-bold text-emerald-400 mt-1">R$ 0</div>
+          <div id="kpiBens" class="text-sm font-bold text-emerald-400 mt-1">R$ 0,00</div>
         </div>
         <div class="glass-card rounded-2xl p-3">
           <span class="text-[11px] text-slate-400">Dívidas</span>
-          <div id="kpiDividas" class="text-sm font-bold text-rose-400 mt-1">R$ 0</div>
+          <div id="kpiDividas" class="text-sm font-bold text-rose-400 mt-1">R$ 0,00</div>
         </div>
       </div>
 
@@ -115,14 +118,14 @@
         <div class="flex items-center justify-between mb-3">
           <div>
             <h2 class="text-sm font-bold text-white">Evolução Patrimonial</h2>
-            <p class="text-xs text-slate-400">Histórico de fechamentos (HISTORICO)</p>
+            <p class="text-xs text-slate-400">Snapshots manuais e automáticos diários</p>
           </div>
           <button onclick="registrarSnapshot()" class="px-3 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold text-xs active:scale-95 transition">
             Registrar hoje
           </button>
         </div>
         <div id="historyEmpty" class="hidden py-6 text-center text-xs text-slate-400">
-          Nenhum snapshot registado ainda. Toque em <strong class="text-slate-200">Registrar hoje</strong> para gravar o primeiro ponto da evolução.
+          Nenhum snapshot registrado ainda. Toque em <strong class="text-slate-200">Registrar hoje</strong> ou aguarde o acionador diário no Apps Script.
         </div>
         <div id="historyChartWrap" class="relative h-52">
           <canvas id="historyChart"></canvas>
@@ -169,7 +172,7 @@
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Preço unitário</label>
-            <input type="number" step="any" id="movPreco" required placeholder="0.00" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+            <input type="number" step="any" id="movPreco" required placeholder="0,00" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-2.5">
@@ -256,7 +259,7 @@
         <div class="grid grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs text-slate-400 mb-1">Valor atual (BRL)</label>
-            <input type="number" step="any" id="patValor" required placeholder="0.00" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
+            <input type="number" step="any" id="patValor" required placeholder="0,00" class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2.5 text-sm text-white" />
           </div>
           <div>
             <label class="block text-xs text-slate-400 mb-1">Instituição / Local</label>
@@ -264,7 +267,7 @@
           </div>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm active:scale-[0.99] transition">
-          Salvar em Património
+          Salvar em Patrimônio
         </button>
       </form>
     </section>
@@ -323,19 +326,19 @@
     </div>
   </div>
 
-  <!-- Barra de Navegação Inferior -->
-  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#090d16]/95 backdrop-blur border-t border-slate-800">
-    <div class="max-w-xl mx-auto grid grid-cols-4 py-1.5 text-[11px]">
-      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center py-1.5 text-sky-400 font-semibold">
+  <!-- Barra de Navegação Inferior (área de toque maior para evitar minimizar no iPhone) -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#090d16]/95 backdrop-blur border-t border-slate-800 safe-bottom-nav">
+    <div class="max-w-xl mx-auto grid grid-cols-4 gap-1.5 px-2 pt-2 text-xs">
+      <button onclick="switchTab('dashboard')" id="nav-dashboard" class="flex flex-col items-center justify-center py-3 rounded-xl bg-sky-500/10 text-sky-400 font-semibold active:scale-95 transition">
         <span>Início</span>
       </button>
-      <button onclick="switchTab('carteira')" id="nav-carteira" class="flex flex-col items-center py-1.5 text-slate-400">
+      <button onclick="switchTab('carteira')" id="nav-carteira" class="flex flex-col items-center justify-center py-3 rounded-xl text-slate-400 hover:bg-slate-800/60 active:scale-95 transition">
         <span>Carteira</span>
       </button>
-      <button onclick="switchTab('lancar')" id="nav-lancar" class="flex flex-col items-center py-1.5 text-slate-400">
+      <button onclick="switchTab('lancar')" id="nav-lancar" class="flex flex-col items-center justify-center py-3 rounded-xl text-slate-400 hover:bg-slate-800/60 active:scale-95 transition">
         <span>Lançar</span>
       </button>
-      <button onclick="switchTab('metas')" id="nav-metas" class="flex flex-col items-center py-1.5 text-slate-400">
+      <button onclick="switchTab('metas')" id="nav-metas" class="flex flex-col items-center justify-center py-3 rounded-xl text-slate-400 hover:bg-slate-800/60 active:scale-95 transition">
         <span>Metas</span>
       </button>
     </div>
@@ -351,8 +354,18 @@
 
     let state = { data: null, classeFiltro: 'Todas', allocChart: null, historyChart: null };
 
-    const fmtBRL = (v) => new Intl.NumberFormat('pt-PT', { style: 'currency', currency: 'BRL' }).format(Number(v || 0));
-    const fmtPct = (v) => `${(Number(v || 0) * 100).toFixed(1)}%`;
+    const fmtBRL = (v) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(v || 0));
+    const fmtNum = (v, decimals = 2) => new Intl.NumberFormat('pt-BR', {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals
+    }).format(Number(v || 0));
+    const fmtMoeda = (v, moeda = 'BRL') => {
+      const m = (moeda || 'BRL').toUpperCase();
+      if (m === 'USD') return `US$ ${fmtNum(v, 2)}`;
+      if (m === 'EUR') return `€ ${fmtNum(v, 2)}`;
+      return fmtBRL(v);
+    };
+    const fmtPct = (v) => `${(Number(v || 0) * 100).toFixed(1).replace('.', ',')}%`;
 
     function showToast(msg, isError = false) {
       const el = document.getElementById('toast');
@@ -403,7 +416,7 @@
       }
       const icon = document.getElementById('syncIcon');
       icon.classList.add('animate-spin');
-      document.getElementById('syncStatus').textContent = 'A sincronizar...';
+      document.getElementById('syncStatus').textContent = 'Sincronizando...';
 
       try {
         const res = await fetch(`${url}?action=getAll&token=${encodeURIComponent(token)}`);
@@ -428,7 +441,7 @@
         openConfigModal();
         throw new Error('Configure URL e Token primeiro.');
       }
-      document.getElementById('syncStatus').textContent = 'A gravar na planilha...';
+      document.getElementById('syncStatus').textContent = 'Gravando na planilha...';
       const res = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -504,7 +517,7 @@
           </div>
           <div class="text-right">
             <span class="font-semibold text-white">${fmtBRL(val)}</span>
-            <span class="text-slate-400 ml-1.5">(${((val / totalInv) * 100).toFixed(1)}%)</span>
+            <span class="text-slate-400 ml-1.5">(${((val / totalInv) * 100).toFixed(1).replace('.', ',')}%)</span>
           </div>
         </div>
       `).join('');
@@ -542,7 +555,7 @@
           labels,
           datasets: [
             {
-              label: 'Património Líquido',
+              label: 'Patrimônio Líquido',
               data: plSeries,
               borderColor: '#38bdf8',
               backgroundColor: 'rgba(56, 189, 248, 0.14)',
@@ -571,7 +584,14 @@
           },
           scales: {
             x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
-            y: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } }
+            y: {
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 10 },
+                callback: (val) => fmtBRL(val)
+              },
+              grid: { color: 'rgba(148,163,184,0.08)' }
+            }
           }
         }
       });
@@ -597,6 +617,8 @@
       const filtered = ativos.filter(a => state.classeFiltro === 'Todas' || a.classe === state.classeFiltro);
       document.getElementById('ativosList').innerHTML = filtered.map(a => {
         const resPos = Number(a.resultadoBrl) >= 0;
+        const qtdDec = Number(a.quantidade) % 1 === 0 ? 0 : 4;
+        const precoDec = Number(a.precoAtual) >= 100 ? 2 : 4;
         return `
           <div class="glass-card rounded-2xl p-3.5 flex items-center justify-between gap-3">
             <div class="min-w-0">
@@ -605,7 +627,12 @@
                 <span class="text-[11px] px-2 py-0.5 rounded-md bg-slate-800 text-slate-300">${a.instituicao || '-'}</span>
               </div>
               <p class="text-xs text-slate-400 truncate mt-0.5">${a.nome}</p>
-              <p class="text-[11px] text-slate-500 mt-1">Qtd: ${a.quantidade} · PM: ${Number(a.precoMedio).toFixed(2)} · Peso: ${fmtPct(a.pesoCarteira)}</p>
+              <p class="text-[11px] text-slate-300 mt-1">
+                Preço: <strong class="text-sky-300">${fmtMoeda(a.precoAtual, a.moeda)}</strong> · PM: ${fmtMoeda(a.precoMedio, a.moeda)}
+              </p>
+              <p class="text-[11px] text-slate-500 mt-0.5">
+                Qtd: ${fmtNum(a.quantidade, qtdDec)} · Peso: ${fmtPct(a.pesoCarteira)}
+              </p>
             </div>
             <div class="text-right shrink-0">
               <div class="text-sm font-bold text-white">${fmtBRL(a.valorMercadoBrl)}</div>
@@ -680,7 +707,7 @@
       });
       const badge = document.getElementById('metasSomaPct');
       const ok = Math.abs(soma - 100) < 0.05;
-      badge.textContent = `Meta total: ${soma.toFixed(1).replace(/\.0$/, '')}%`;
+      badge.textContent = `Meta total: ${soma.toFixed(1).replace(/\.0$/, '').replace('.', ',')}%`;
       badge.className = `text-xs font-bold px-2.5 py-1 rounded-lg ${
         ok ? 'bg-emerald-950 text-emerald-300 border border-emerald-700/50' : 'bg-amber-950 text-amber-300 border border-amber-700/50'
       }`;
@@ -746,7 +773,7 @@
         });
         e.target.reset();
         document.getElementById('movData').valueAsDate = new Date();
-        showToast('Movimentação registada na planilha!');
+        showToast('Movimentação registrada na planilha!');
       } catch (err) {
         showToast(err.message, true);
       }
@@ -791,7 +818,7 @@
     async function registrarSnapshot() {
       try {
         await postAction('registrarSnapshot', { observacoes: 'Snapshot via App Mobile' });
-        showToast('Fechamento registado em HISTORICO!');
+        showToast('Fechamento registrado em HISTORICO!');
       } catch (err) {
         showToast(err.message, true);
       }
@@ -801,7 +828,9 @@
       ['dashboard', 'carteira', 'lancar', 'metas'].forEach(t => {
         document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
         const nav = document.getElementById(`nav-${t}`);
-        nav.className = `flex flex-col items-center py-1.5 ${t === tab ? 'text-sky-400 font-semibold' : 'text-slate-400'}`;
+        nav.className = `flex flex-col items-center justify-center py-3 rounded-xl active:scale-95 transition ${
+          t === tab ? 'bg-sky-500/10 text-sky-400 font-semibold' : 'text-slate-400 hover:bg-slate-800/60'
+        }`;
       });
     }
 
@@ -820,10 +849,15 @@
       try {
         state.data = JSON.parse(cached);
         renderAll();
-        document.getElementById('syncStatus').textContent = 'A mostrar cache local';
+        document.getElementById('syncStatus').textContent = 'Mostrando cache · atualizando...';
       } catch (_) {}
     }
     refreshData(false);
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refreshData(false);
+      }
+    });
   </script>
 </body>
 </html>
